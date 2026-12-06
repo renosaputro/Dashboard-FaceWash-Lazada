@@ -1,0 +1,8 @@
+@echo off
+echo Menjalankan Dashboard Streamlit Face Wash Pria Lazada...
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -m streamlit run app.py
+) else (
+    streamlit run app.py
+)
+pause

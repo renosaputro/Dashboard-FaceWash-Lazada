@@ -232,8 +232,12 @@ class ModelTrainer:
         if not (os.path.exists(rf_path) and os.path.exists(svm_path)):
             return None
 
-        rf_model = joblib.load(rf_path)
-        svm_model = joblib.load(svm_path)
+        try:
+            rf_model = joblib.load(rf_path)
+            svm_model = joblib.load(svm_path)
+        except Exception as e:
+            log_step(f"Saved models incompatible or failed to load: {e}")
+            return None
 
         # Verify feature count matches current preprocessing output
         if getattr(rf_model, 'n_features_in_', None) != X_test.shape[1]:

@@ -82,7 +82,7 @@ class Explainer:
             log_step("Computing permutation importance...")
             result = permutation_importance(
                 self.model, X, y, n_repeats=n_repeats,
-                random_state=42, n_jobs=-1
+                random_state=42, n_jobs=1
             )
             importance = [
                 {"feature": name, "importance": float(imp), "std": float(std)}

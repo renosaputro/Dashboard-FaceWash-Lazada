@@ -33,8 +33,8 @@ class ModelTrainer:
     def get_rf_param_grid(self, fast_mode: bool = False) -> Dict[str, list]:
         if fast_mode:
             return {
-                'n_estimators': [100],
-                'max_depth': [15, None],
+                'n_estimators': [80],
+                'max_depth': [12, None],
                 'min_samples_split': [2, 5],
             }
         return {
@@ -60,12 +60,13 @@ class ModelTrainer:
     def train_random_forest(self, X_train: pd.DataFrame, y_train: pd.Series,
                             X_test: pd.DataFrame, y_test: pd.Series,
                             use_smote: bool = True,
-                            param_grid: Optional[Dict] = None) -> Dict[str, Any]:
+                            param_grid: Optional[Dict] = None,
+                            cv_folds: int = 5) -> Dict[str, Any]:
         start_time = time.time()
         log_step("Training Random Forest...")
         if param_grid is None:
             param_grid = self.get_rf_param_grid()
-        rf = RandomForestClassifier(random_state=self.random_state, n_jobs=-1)
+        rf = RandomForestClassifier(random_state=self.random_state, n_jobs=1)
         if use_smote:
             try:
                 smote = SMOTE(random_state=self.random_state)
@@ -76,18 +77,21 @@ class ModelTrainer:
                 X_train_res, y_train_res = X_train, y_train
         else:
             X_train_res, y_train_res = X_train, y_train
-        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=self.random_state)
+        cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=self.random_state)
         grid_search = GridSearchCV(
             rf, param_grid, cv=cv, scoring='f1_macro',
-            n_jobs=-1, verbose=1
+            n_jobs=1, verbose=0
         )
         grid_search.fit(X_train_res, y_train_res)
         best_rf = grid_search.best_estimator_
         training_time = time.time() - start_time
         y_pred = best_rf.predict(X_test)
         y_pred_proba = best_rf.predict_proba(X_test)
-        cv_scores = cross_val_score(best_rf, X_train_res, y_train_res,
-                                    cv=cv, scoring='f1_macro', n_jobs=-1)
+        best_idx = grid_search.best_index_
+        cv_scores = np.array([
+            grid_search.cv_results_[f"split{i}_test_score"][best_idx]
+            for i in range(cv_folds)
+        ])
         metrics = self._compute_metrics(y_test, y_pred, y_pred_proba, cv_scores, training_time)
         metrics.update({
             "model_name": "Random Forest",
@@ -109,7 +113,8 @@ class ModelTrainer:
     def train_svm(self, X_train: pd.DataFrame, y_train: pd.Series,
                   X_test: pd.DataFrame, y_test: pd.Series,
                   use_smote: bool = True,
-                  param_grid: Optional[Dict] = None) -> Dict[str, Any]:
+                  param_grid: Optional[Dict] = None,
+                  cv_folds: int = 5) -> Dict[str, Any]:
         start_time = time.time()
         log_step("Training SVM...")
         if param_grid is None:
@@ -125,18 +130,21 @@ class ModelTrainer:
                 X_train_res, y_train_res = X_train, y_train
         else:
             X_train_res, y_train_res = X_train, y_train
-        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=self.random_state)
+        cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=self.random_state)
         grid_search = GridSearchCV(
             svm, param_grid, cv=cv, scoring='f1_macro',
-            n_jobs=-1, verbose=1
+            n_jobs=1, verbose=0
         )
         grid_search.fit(X_train_res, y_train_res)
         best_svm = grid_search.best_estimator_
         training_time = time.time() - start_time
         y_pred = best_svm.predict(X_test)
         y_pred_proba = best_svm.predict_proba(X_test)
-        cv_scores = cross_val_score(best_svm, X_train_res, y_train_res,
-                                    cv=cv, scoring='f1_macro', n_jobs=-1)
+        best_idx = grid_search.best_index_
+        cv_scores = np.array([
+            grid_search.cv_results_[f"split{i}_test_score"][best_idx]
+            for i in range(cv_folds)
+        ])
         metrics = self._compute_metrics(y_test, y_pred, y_pred_proba, cv_scores, training_time)
         metrics.update({
             "model_name": "SVM",
@@ -183,10 +191,11 @@ class ModelTrainer:
                    X_test: pd.DataFrame, y_test: pd.Series,
                    use_smote: bool = True,
                    fast_mode: bool = False) -> Dict[str, Any]:
+        cv_folds = 3 if fast_mode else 5
         rf_grid = self.get_rf_param_grid(fast_mode=fast_mode)
         svm_grid = self.get_svm_param_grid(fast_mode=fast_mode)
-        rf_result = self.train_random_forest(X_train, y_train, X_test, y_test, use_smote, param_grid=rf_grid)
-        svm_result = self.train_svm(X_train, y_train, X_test, y_test, use_smote, param_grid=svm_grid)
+        rf_result = self.train_random_forest(X_train, y_train, X_test, y_test, use_smote, param_grid=rf_grid, cv_folds=cv_folds)
+        svm_result = self.train_svm(X_train, y_train, X_test, y_test, use_smote, param_grid=svm_grid, cv_folds=cv_folds)
         if rf_result['f1_macro'] > svm_result['f1_macro']:
             self.best_model = rf_result['model_object']
             self.best_model_name = 'random_forest'

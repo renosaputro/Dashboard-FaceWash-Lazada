@@ -41,7 +41,7 @@ class PreprocessingStudio:
             if df[col].isnull().any():
                 df[col] = df[col].fillna(df[col].median())
 
-        cat_cols = df.select_dtypes(include=['object', 'category']).columns
+        cat_cols = [c for c in df.columns if not pd.api.types.is_numeric_dtype(df[c])]
         for col in cat_cols:
             if df[col].isnull().any():
                 mode_val = df[col].mode()
@@ -89,7 +89,7 @@ class PreprocessingStudio:
     def encode_categorical(self, df: pd.DataFrame, columns: List[str] = None) -> pd.DataFrame:
         df = df.copy()
         if columns is None:
-            columns = df.select_dtypes(include=['object', 'category']).columns.tolist()
+            columns = [c for c in df.columns if not pd.api.types.is_numeric_dtype(df[c])]
         for col in columns:
             if col not in df.columns:
                 continue
@@ -126,11 +126,11 @@ class PreprocessingStudio:
         if target_column in numeric_cols:
             numeric_cols.remove(target_column)
         df = self.remove_outliers_iqr(df, columns=numeric_cols)
-        cat_cols = df.select_dtypes(include=['object', 'category']).columns.tolist()
+        cat_cols = [c for c in df.columns if not pd.api.types.is_numeric_dtype(df[c])]
         if target_column in cat_cols:
             cat_cols.remove(target_column)
         df = self.encode_categorical(df, columns=cat_cols)
-        if df[target_column].dtype == 'object' or df[target_column].dtype.name == 'category':
+        if not pd.api.types.is_numeric_dtype(df[target_column]):
             le_target = LabelEncoder()
             df[target_column] = le_target.fit_transform(df[target_column].astype(str))
             self.encoders[target_column] = le_target

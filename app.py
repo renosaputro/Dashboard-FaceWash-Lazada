@@ -1083,17 +1083,24 @@ elif selected_page == "Preprocessing & Training":
         fast_mode = mode_pilihan.startswith("Mode Cepat")
 
         if st.button("Jalankan Preprocessing & Training", type="primary", use_container_width=True):
-            st.session_state.low_thresh = int(low_t)
-            st.session_state.high_thresh = int(high_t)
-            _, df_reloaded, _, _ = load_default_dataset(int(low_t), int(high_t))
-            with st.spinner("Sedang membersihkan data dan melatih Random Forest + SVM..."):
-                run_training_pipeline(
-                    df_reloaded,
-                    test_size=test_ratio,
-                    use_smote=use_smote,
-                    fast_mode=fast_mode,
-                )
-            st.success("Pelatihan selesai. Hasil tersedia di menu Komparasi.")
+            try:
+                st.session_state.low_thresh = int(low_t)
+                st.session_state.high_thresh = int(high_t)
+                if st.session_state.uploaded_df_tuple is not None:
+                    _, df_reloaded, _ = st.session_state.uploaded_df_tuple
+                    df_reloaded, _ = enrich_dataset(df_reloaded, low_thresh=int(low_t), high_thresh=int(high_t))
+                else:
+                    _, df_reloaded, _, _ = load_default_dataset(int(low_t), int(high_t))
+                with st.spinner("Sedang membersihkan data dan melatih Random Forest + SVM..."):
+                    run_training_pipeline(
+                        df_reloaded,
+                        test_size=test_ratio,
+                        use_smote=use_smote,
+                        fast_mode=fast_mode,
+                    )
+                st.success("Pelatihan selesai. Hasil tersedia di menu Komparasi.")
+            except Exception as exc:
+                st.error(f"Terjadi kendala saat pelatihan model: {exc}")
 
     with col_info:
         st.subheader("Fitur yang Digunakan Model")

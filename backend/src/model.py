@@ -248,25 +248,29 @@ class ModelTrainer:
         self.models['random_forest'] = rf_model
         self.models['svm'] = svm_model
 
-        rf_pred = rf_model.predict(X_test)
-        rf_proba = rf_model.predict_proba(X_test)
-        rf_dummy_cv = np.array([accuracy_score(y_test, rf_pred)])
-        rf_metrics = self._compute_metrics(y_test, rf_pred, rf_proba, rf_dummy_cv, 0.0)
-        rf_metrics.update({
-            "model_name": "Random Forest",
-            "best_params": {k: rf_model.get_params().get(k) for k in ['n_estimators', 'max_depth', 'min_samples_split', 'min_samples_leaf']},
-            "feature_importance": rf_model.feature_importances_.tolist() if hasattr(rf_model, 'feature_importances_') else None,
-        })
+        try:
+            rf_pred = rf_model.predict(X_test)
+            rf_proba = rf_model.predict_proba(X_test)
+            rf_dummy_cv = np.array([accuracy_score(y_test, rf_pred)])
+            rf_metrics = self._compute_metrics(y_test, rf_pred, rf_proba, rf_dummy_cv, 0.0)
+            rf_metrics.update({
+                "model_name": "Random Forest",
+                "best_params": {k: rf_model.get_params().get(k) for k in ['n_estimators', 'max_depth', 'min_samples_split', 'min_samples_leaf']},
+                "feature_importance": rf_model.feature_importances_.tolist() if hasattr(rf_model, 'feature_importances_') else None,
+            })
 
-        svm_pred = svm_model.predict(X_test)
-        svm_proba = svm_model.predict_proba(X_test)
-        svm_dummy_cv = np.array([accuracy_score(y_test, svm_pred)])
-        svm_metrics = self._compute_metrics(y_test, svm_pred, svm_proba, svm_dummy_cv, 0.0)
-        svm_metrics.update({
-            "model_name": "SVM",
-            "best_params": {k: svm_model.get_params().get(k) for k in ['C', 'kernel', 'gamma']},
-            "feature_importance": None,
-        })
+            svm_pred = svm_model.predict(X_test)
+            svm_proba = svm_model.predict_proba(X_test)
+            svm_dummy_cv = np.array([accuracy_score(y_test, svm_pred)])
+            svm_metrics = self._compute_metrics(y_test, svm_pred, svm_proba, svm_dummy_cv, 0.0)
+            svm_metrics.update({
+                "model_name": "SVM",
+                "best_params": {k: svm_model.get_params().get(k) for k in ['C', 'kernel', 'gamma']},
+                "feature_importance": None,
+            })
+        except Exception as e:
+            log_step(f"Saved model evaluation failed: {e}")
+            return None
 
         self.results['random_forest'] = rf_metrics
         self.results['svm'] = svm_metrics

@@ -202,7 +202,9 @@ export function AiAssistantDrawer({
                         : 'surface-subtle'
                     }`}
                   >
-                    {m.text}
+                    {m.role === 'assistant'
+                      ? m.text.replace(/^\s*\*\s+/gm, '• ').replace(/\*/g, '')
+                      : m.text}
                   </div>
                 </div>
               ))}

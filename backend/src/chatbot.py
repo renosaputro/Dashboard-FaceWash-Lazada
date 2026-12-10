@@ -57,7 +57,7 @@ class Chatbot:
         self.model = None
         if self.use_gemini:
             try:
-                self.model = genai.GenerativeModel('gemini-2.5-flash')
+                self.model = genai.GenerativeModel('gemini-3.5-flash-lite')
                 log_step("Gemini chatbot initialized")
             except Exception as e:
                 log_step(f"Gemini init failed: {e}")

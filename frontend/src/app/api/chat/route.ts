@@ -35,7 +35,7 @@ interface ChatBody {
   contextSummary?: string;
 }
 
-const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+const GEMINI_MODELS = ['gemini-3.8flash', 'gemini-3.6flash', 'gemini-3.5-flash-lite'];
 
 export async function POST(req: NextRequest) {
   try {

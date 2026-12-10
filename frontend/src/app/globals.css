@@ -1,61 +1,136 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap');
-
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: #cbd5e1;
+    color-scheme: light;
   }
+
+  html.dark {
+    background-color: #090e1a;
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-gray-50 text-gray-900;
-    font-family: 'Inter', sans-serif;
+    background-color: #cbd5e1;
+    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Poppins', sans-serif;
+
+  html.dark body {
+    background-color: #090e1a;
+    color: #f1f5f9;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #cbd5e1;
+  }
+  html.dark ::-webkit-scrollbar-track {
+    background: #0b1120;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 999px;
+  }
+  html.dark ::-webkit-scrollbar-thumb {
+    background: #1e293b;
   }
 }
 
 @layer components {
-  .btn-gradient {
-    @apply bg-gradient-to-r from-lazada-blue via-lazada-orange to-lazada-pink text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg active:scale-95;
+  .glass-panel {
+    background: rgba(226, 232, 240, 0.84);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(100, 116, 139, 0.28);
+    box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.16);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
   }
-  
-  .btn-outline {
-    @apply border-2 border-lazada-blue text-lazada-blue px-6 py-3 rounded-xl font-semibold transition-all duration-300 hover:bg-lazada-blue hover:text-white;
-  }
-  
-  .card-glass {
-    @apply bg-white/80 backdrop-blur-sm border border-white/20 rounded-2xl shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
-  }
-  
-  .card-dark {
-    @apply bg-lazada-blue text-white rounded-2xl shadow-xl transition-all duration-300 hover:shadow-2xl hover:-translate-y-1;
-  }
-  
-  .input-field {
-    @apply w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-lazada-blue focus:border-transparent outline-none transition-all duration-200;
-  }
-  
-  .sidebar-item {
-    @apply flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer text-gray-600 hover:bg-gray-100 hover:text-lazada-blue hover:shadow-sm;
-  }
-  
-  .sidebar-item.active {
-    @apply bg-gradient-to-r from-lazada-blue to-lazada-orange text-white shadow-md;
-  }
-}
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  html.dark .glass-panel {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 12px 40px -12px rgba(2, 6, 23, 0.72);
   }
-  
-  .gradient-text {
-    background: linear-gradient(135deg, #0F146D 0%, #F57224 60%, #FF3D7F 100%);
+
+  .glass-card {
+    background: linear-gradient(160deg, rgba(232, 237, 243, 0.92) 0%, rgba(214, 222, 232, 0.9) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(100, 116, 139, 0.26);
+    box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.14);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease,
+      background 0.3s ease;
+  }
+
+  .glass-card:hover {
+    border-color: rgba(2, 132, 199, 0.55);
+    box-shadow: 0 16px 34px -10px rgba(15, 23, 42, 0.2);
+    transform: translateY(-3px);
+  }
+
+  html.dark .glass-card {
+    background: linear-gradient(160deg, rgba(22, 33, 60, 0.82) 0%, rgba(12, 19, 38, 0.88) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    box-shadow: 0 10px 30px -10px rgba(2, 6, 23, 0.65);
+  }
+
+  html.dark .glass-card:hover {
+    border-color: rgba(56, 189, 248, 0.42);
+    box-shadow: 0 18px 42px -12px rgba(14, 165, 233, 0.24);
+  }
+
+  .surface-subtle {
+    @apply bg-slate-300/75 border border-slate-400/45 text-slate-900 dark:bg-slate-950/80 dark:border-white/10 dark:text-slate-100;
+  }
+
+  .grid-overlay {
+    background-image: linear-gradient(rgba(51, 65, 85, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(51, 65, 85, 0.08) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  html.dark .grid-overlay {
+    background-image: linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  }
+
+  .gradient-text-ocean {
+    background: linear-gradient(125deg, #0369a1 0%, #4338ca 50%, #ea580c 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+  }
+
+  html.dark .gradient-text-ocean {
+    background: linear-gradient(125deg, #38bdf8 0%, #818cf8 50%, #fb923c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .btn-primary-glow {
+    background: linear-gradient(135deg, #0284c7 0%, #4f46e5 58%, #ea580c 100%);
+    background-size: 200% 200%;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary-glow:hover {
+    background-position: 100% 0%;
+    box-shadow: 0 8px 26px -4px rgba(2, 132, 199, 0.42);
+    transform: translateY(-1px);
   }
 }

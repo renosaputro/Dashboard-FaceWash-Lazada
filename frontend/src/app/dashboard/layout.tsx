@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, BarChart3, Search, Brain, Settings, FileText,
-  Users, Shield, Play, Bot, FileTypePdf, HelpCircle, Info, ArrowRight,
+  Users, Shield, Play, Bot, FileType, HelpCircle, Info, ArrowRight,
   Zap, TrendingUp, PieChart, Clock, Folder
 } from 'lucide-react';
 
@@ -36,7 +36,7 @@ const navGroups = [
   ]},
   { label: 'Referensi', items: [
     { name: 'Metodologi', href: '/dashboard/metodologi', icon: Info, key: '17' },
-    { name: 'Glosarium & FAQ', href: '/dashboard/glosarium', icon: FileTypePdf, key: '18' },
+    { name: 'Glosarium & FAQ', href: '/dashboard/glosarium', icon: FileType, key: '18' },
     { name: 'Tentang & Keterbatasan', href: '/dashboard/tentang', icon: ArrowRight, key: '19' },
   ]},
 ];
@@ -46,12 +46,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 text-gray-900 transition-colors duration-300 dark:bg-lazada-dark dark:text-white">
+    <div className="flex h-screen overflow-hidden bg-[#060B18] text-slate-100 transition-colors duration-300">
       <motion.aside
         initial={{ width: 0 }}
         animate={{ width: sidebarOpen ? 280 : 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="fixed z-40 h-full overflow-hidden border-r border-gray-200 bg-white shadow-2xl transition-all duration-300 lg:relative dark:border-white/10 dark:bg-lazada-dark"
+        className="fixed z-40 h-full overflow-hidden border-r border-white/10 bg-[#0B1224] shadow-2xl transition-all duration-300 lg:relative"
       >
         <div className="flex items-center justify-between border-b border-gray-200 p-6 dark:border-white/10">
           <div className="flex items-center gap-2">

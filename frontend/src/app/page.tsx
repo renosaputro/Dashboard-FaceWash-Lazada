@@ -1,68 +1,215 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Navbar } from '@/components/layout/navbar';
-import { HeroSection } from '@/components/layout/hero-section';
-import { ChatbotWidget } from '@/components/ui/chatbot-widget';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Bot, Sparkles } from 'lucide-react';
+import { ActiveTab, DashboardSnapshot, ExplorerFilter, Product } from '@/types/dashboard';
+import { Navbar } from '@/components/platform/Navbar';
+import { HeroOverview } from '@/components/platform/HeroOverview';
+import { ProductExplorer } from '@/components/platform/ProductExplorer';
+import { MarketAnalytics } from '@/components/platform/MarketAnalytics';
+import { ModelDuel } from '@/components/platform/ModelDuel';
+import { PredictionSimulator } from '@/components/platform/PredictionSimulator';
+import { ProductModal } from '@/components/platform/ProductModal';
+import { AiAssistantDrawer } from '@/components/platform/AiAssistantDrawer';
 
-export default function LandingPage() {
-  const [metrics, setMetrics] = useState({ rf: '- %', svm: '- %' });
-  const [chatbotOpen, setChatbotOpen] = useState(false);
+const DEFAULT_FILTER: ExplorerFilter = {
+  query: '',
+  brand: 'Semua',
+  ingredient: 'Semua',
+  skin: 'Semua',
+  region: 'Semua',
+  tier: 'Semua',
+  maxPrice: 500000,
+  onlyOfficial: false,
+  onlyBundle: false,
+  sortBy: 'sold_desc',
+};
 
+export default function FaceWashPlatformPage() {
+  const [data, setData] = useState<DashboardSnapshot | null>(null);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('beranda');
+  const [filter, setFilter] = useState<ExplorerFilter>(DEFAULT_FILTER);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [seedProduct, setSeedProduct] = useState<Product | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [backendOnline, setBackendOnline] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  // Sync theme with <html> class & localStorage (default: Gray mode / isDark = false)
   useEffect(() => {
-    fetch('http://localhost:8000/models/status')
-      .then(res => res.json())
-      .then(data => {
-        if (data.random_forest_trained) {
-          fetch('http://localhost:8000/metrics/compare')
-            .then(res => res.json())
-            .then(comp => {
-              setMetrics({
-                rf: (comp.random_forest?.accuracy ?? 0) * 100 + ' %',
-                svm: (comp.svm?.accuracy ?? 0) * 100 + ' %',
-              });
-            });
-        }
-      }).catch(() => {});
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('facewash-theme') : null;
+    if (saved === 'dark') {
+      setIsDark(true);
+      document.documentElement.classList.add('dark');
+    } else {
+      setIsDark(false);
+      document.documentElement.classList.remove('dark');
+    }
   }, []);
 
+  const toggleTheme = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      if (next) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('facewash-theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('facewash-theme', 'gray');
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    fetch('/data/snapshot.json')
+      .then((res) => res.json())
+      .then((json: DashboardSnapshot) => setData(json))
+      .catch((err) => console.error('Gagal memuat snapshot:', err));
+
+    fetch('http://localhost:8000/health')
+      .then((res) => {
+        if (res.ok) setBackendOnline(true);
+      })
+      .catch(() => setBackendOnline(false));
+  }, []);
+
+  const handleQuickExplore = (partial: Partial<ExplorerFilter>) => {
+    setFilter({ ...DEFAULT_FILTER, ...partial });
+    setActiveTab('eksplorasi');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSimulateProduct = (product: Product) => {
+    setSeedProduct(product);
+    setActiveTab('simulasi');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-white dark:bg-lazada-dark transition-colors duration-300">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-lazada-cream via-white to-lazada-gray dark:from-lazada-dark dark:via-gray-900 dark:to-black"></div>
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-lazada-blue/20 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-lazada-orange/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-      <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-lazada-pink/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '4s' }}></div>
+    <div className="relative min-h-screen bg-[#CBD5E1] text-slate-900 dark:bg-[#090E1A] dark:text-slate-100 overflow-x-clip transition-colors duration-300">
+      {/* Animated Ambient Background — Cool Slate Gray (default) & Deep Midnight (Dark Mode) */}
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        {isDark ? (
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(14,165,233,0.16),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.16),_transparent_55%),radial-gradient(ellipse_at_bottom_left,_rgba(249,115,22,0.10),_transparent_50%)]" />
+        ) : (
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,_#C5CFD9_0%,_#CFD8E3_50%,_#C2CCD8_100%)]" />
+        )}
+        <div className="absolute inset-0 grid-overlay opacity-70" />
+        <div className="absolute top-24 left-[10%] h-80 w-80 rounded-full bg-sky-500/15 dark:bg-cyan-500/15 blur-[110px] animate-blob" />
+        <div className="absolute bottom-20 right-[12%] h-96 w-96 rounded-full bg-indigo-500/12 dark:bg-indigo-600/15 blur-[120px] animate-blob-delayed" />
+      </div>
 
-      <Navbar />
+      {/* Floating Glass Navbar with Dark Mode Toggle */}
+      <Navbar
+        activeTab={activeTab}
+        onTabChange={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        totalProducts={data?.overview.total_products ?? 4080}
+        backendOnline={backendOnline}
+        onOpenChat={() => setChatOpen(true)}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+      />
 
-      <HeroSection metrics={metrics} onChatbotClick={() => setChatbotOpen(true)} />
-
-      <footer className="py-12 px-6 bg-lazada-gray dark:bg-gray-900 border-t border-gray-200 dark:border-white/10">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-lazada-blue rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"/></svg>
+      {/* Main Content Area */}
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-8 min-h-[78vh]">
+        {!data ? (
+          <div className="flex flex-col items-center justify-center py-32 space-y-4">
+            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-600 flex items-center justify-center animate-bounce shadow-lg">
+              <Sparkles className="h-6 w-6 text-white" />
             </div>
-            <span className="font-poppins font-bold text-gray-900 dark:text-white">FaceWash Lazada</span>
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 animate-pulse">
+              Memuat 4.080 data produk Lazada &amp; hasil komparasi ML...
+            </p>
           </div>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">© 2024 Dashboard Komparasi RF vs SVM. Dibuat untuk penelitian skripsi.</p>
-          <div className="flex gap-4">
-            <a href="#" className="text-gray-600 dark:text-gray-400 hover:text-lazada-blue transition-colors"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg></a>
-            <a href="#" className="text-gray-600 dark:text-gray-400 hover:text-lazada-blue transition-colors"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.8M7 13L5.8 5m0 0L5 8m0 0a3 3 0 106 0 6 6 0 11-6 6zm0 0a3 3 0 106 0 6 6 0 11-6 6zm0 7a3 3 0 106 0 6 6 0 11-6 6z"/></svg></a>
-            <a href="#" className="text-gray-600 dark:text-gray-400 hover:text-lazada-blue transition-colors"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></a>
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25 }}
+            >
+              {activeTab === 'beranda' && (
+                <HeroOverview
+                  data={data}
+                  onNavigate={setActiveTab}
+                  onQuickExplore={handleQuickExplore}
+                  onSelectProduct={setSelectedProduct}
+                />
+              )}
+
+              {activeTab === 'eksplorasi' && (
+                <ProductExplorer
+                  data={data}
+                  filter={filter}
+                  onFilterChange={setFilter}
+                  onResetFilter={() => setFilter(DEFAULT_FILTER)}
+                  onSelectProduct={setSelectedProduct}
+                />
+              )}
+
+              {activeTab === 'analitik' && <MarketAnalytics data={data} isDark={isDark} />}
+
+              {activeTab === 'duel' && <ModelDuel data={data} isDark={isDark} />}
+
+              {activeTab === 'simulasi' && (
+                <PredictionSimulator data={data} seedProduct={seedProduct} />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="mt-12 border-t border-slate-400/45 dark:border-white/10 bg-slate-300/75 dark:bg-slate-950/60 backdrop-blur-md transition-colors">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-700 dark:text-slate-400">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-sky-600 dark:bg-cyan-400" />
+            <span className="font-bold text-slate-900 dark:text-slate-200">FaceWashPulse</span>
+            <span>&mdash; Platform Eksplorasi Pasar &amp; Komparasi RF vs SVM</span>
           </div>
+          <p>Data Mining &bull; Klasifikasi Kelarisan Face Wash Pria Lazada Indonesia</p>
         </div>
       </footer>
 
-      <div className="fixed bottom-8 right-8 z-50">
-        <button
-          onClick={() => setChatbotOpen(!chatbotOpen)}
-          className="bg-gradient-to-r from-lazada-blue via-lazada-orange to-lazada-pink text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all"
+      {/* Floating Quick AI Button */}
+      {!chatOpen && data && (
+        <motion.button
+          whileHover={{ scale: 1.07 }}
+          whileTap={{ scale: 0.94 }}
+          onClick={() => setChatOpen(true)}
+          className="fixed bottom-6 right-6 z-30 btn-primary-glow h-14 w-14 rounded-2xl flex items-center justify-center text-white shadow-2xl shadow-sky-600/30"
+          aria-label="Buka Asisten AI"
         >
-          <svg className="w-7 h-7 text-white animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-        </button>
-        {chatbotOpen && <ChatbotWidget onClose={() => setChatbotOpen(false)} />}
-      </div>
+          <Bot className="h-6 w-6" />
+        </motion.button>
+      )}
+
+      {/* Product Detail Transparency Modal */}
+      {data && (
+        <ProductModal
+          product={selectedProduct}
+          medianPrice={data.overview.median_price}
+          onClose={() => setSelectedProduct(null)}
+          onSimulateProduct={handleSimulateProduct}
+        />
+      )}
+
+      {/* AI Research Assistant Drawer */}
+      {data && (
+        <AiAssistantDrawer
+          open={chatOpen}
+          onClose={() => setChatOpen(false)}
+          data={data}
+          backendOnline={backendOnline}
+        />
+      )}
     </div>
   );
 }

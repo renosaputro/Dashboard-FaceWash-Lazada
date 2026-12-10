@@ -9,50 +9,47 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        midnight: {
+          950: '#040814',
+          900: '#070D1F',
+          800: '#0D162F',
+          700: '#142042',
+        },
         lazada: {
-          blue: '#0F146D',
-          orange: '#F57224',
-          pink: '#FF3D7F',
-          cream: '#FFF4EC',
-          gray: '#F5F6FA',
-          dark: '#1A1A2E',
-          light: '#FFFFFF',
+          blue: '#38BDF8',
+          indigo: '#6366F1',
+          orange: '#F97316',
+          pink: '#EC4899',
+          dark: '#070D1F',
         },
       },
       fontFamily: {
-        poppins: ['"Poppins"', 'sans-serif'],
-        inter: ['"Inter"', 'sans-serif'],
-      },
-      borderRadius: {
-        'xl': '16px',
-        '2xl': '20px',
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+        jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
       },
       animation: {
-        'fade-up': 'fadeUp 0.6s ease-out forwards',
-        'fade-in': 'fadeIn 0.5s ease-out forwards',
-        'float': 'float 6s ease-in-out infinite',
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'typewriter': 'typewriter 2s steps(40, end) infinite',
+        blob: 'blob 12s infinite alternate ease-in-out',
+        'blob-delayed': 'blob 15s 3s infinite alternate ease-in-out',
+        shimmer: 'shimmer 2.5s linear infinite',
+        float: 'float 6s ease-in-out infinite',
       },
       keyframes: {
-        fadeUp: {
-          '0%': { opacity: '0', transform: 'translateY(30px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+        blob: {
+          '0%': { transform: 'translate(0px, 0px) scale(1)' },
+          '33%': { transform: 'translate(35px, -25px) scale(1.08)' },
+          '66%': { transform: 'translate(-25px, 25px) scale(0.95)' },
+          '100%': { transform: 'translate(15px, -15px) scale(1.04)' },
         },
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
+        shimmer: {
+          '0%': { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
         },
         float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        typewriter: {
-          '0%': { width: '0' },
-          '100%': { width: '100%' },
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-10px)' },
         },
       },
     },
   },
   plugins: [],
-}
+};
